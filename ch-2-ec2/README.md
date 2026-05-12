@@ -37,6 +37,8 @@ EC2 = **Elastic Compute Cloud** — AWS's service for renting virtual machines (
 ### 1. Name & Tags
 - Give your server a **name** (e.g., `my-web-server`).
 
+![Launch an Instance — Name and AMI section](./assets/01-launch-instance.png)
+
 ---
 
 ### 2. AMI — Amazon Machine Image (Golden Image)
@@ -49,6 +51,8 @@ You **select your OS through an AMI**. Options include:
 - Amazon Linux, Ubuntu, Windows, Red Hat, SUSE Linux, Debian
 
 > Think of AMI as a **pre-configured disk snapshot** that your new instance boots from. You can also create custom AMIs from existing instances.
+
+![AMI Browser — Quick Start and full catalog](./assets/02-ami-browser.png)
 
 ---
 
@@ -80,6 +84,8 @@ The instance type determines **how much compute power** your VM has.
 > - Move to **Compute Optimized** if your CPU is consistently > 80%.
 > - Move to **Memory Optimized** if your RAM is the bottleneck (DB, caching).
 > - `t3` instances are **burstable** — they accumulate CPU credits during idle time and spend them during spikes. Good for unpredictable workloads, bad for sustained high CPU.
+
+![Instance Type — t2.micro selected with pricing details](./assets/03-instance-type.png)
 
 ---
 
@@ -116,6 +122,10 @@ ssh -i "my-key.pem" ec2-user@<public-ip>
 
 > Place web/bastion servers in **public subnet**, app/DB servers in **private subnet**.
 
+![Network Settings — VPC, subnet, public IP, security group](./assets/04-network-settings.png)
+
+![Subnet Dropdown — all 4 dsobs subnets visible (public + private)](./assets/05-subnet-dropdown.png)
+
 ---
 
 ### 6. Storage (EBS Volume)
@@ -123,6 +133,8 @@ ssh -i "my-key.pem" ec2-user@<public-ip>
 - Default: **8 GiB** root volume, `gp3`, 3000 IOPS.
 - Free tier: up to **30 GiB** of EBS General Purpose (SSD) or Magnetic storage.
 - You can add more volumes (data disks) as needed.
+
+![Configure Storage — 8 GiB gp3 root volume](./assets/06-storage.png)
 
 ---
 
@@ -133,6 +145,8 @@ ssh -i "my-key.pem" ec2-user@<public-ip>
 | **IAM Instance Profile** | Assign an **IAM Role** to EC2 so it can call AWS services (S3, DynamoDB, etc.) without storing credentials |
 | **User Data** | A **shell script** that runs automatically on first boot — used to install software, configure the instance |
 
+![Advanced Details — IAM instance profile, hostname, shutdown behavior](./assets/07-advanced-details.png)
+
 **Example User Data script:**
 ```bash
 #!/bin/bash
@@ -140,6 +154,8 @@ yum update -y
 yum install -y httpd
 systemctl start httpd
 ```
+
+![User Data — shell script text area on first boot](./assets/10-user-data.png)
 
 ---
 
@@ -165,6 +181,10 @@ A Security Group is a **virtual firewall** that controls inbound and outbound tr
 | **Name** | `my-web-server-sg` |
 | **Description** | `Allows SSH access to developers` |
 | **VPC** | Select your VPC |
+
+![Create Security Group — name, description, VPC, inbound empty by default](./assets/12-create-sg.png)
+
+![Security Group — outbound all traffic allowed to 0.0.0.0/0 by default](./assets/13-sg-outbound.png)
 
 ---
 
@@ -230,6 +250,8 @@ An **Elastic IP** is a **static public IP** that you can:
 
 > **Important:** Elastic IPs are **chargeable** — you pay when the IP is allocated but **not attached** to a running instance. Attach it or release it.
 
+![Allocate Elastic IP — region-specific, from Amazon's IPv4 pool](./assets/11-elastic-ip.png)
+
 ---
 
 ## Tenancy
@@ -256,6 +278,8 @@ Controls **which physical hardware** your EC2 runs on.
 
 > **Dedicated Host** is needed for **BYOL (Bring Your Own License)** software (e.g., Windows Server, Oracle) that is licensed per physical core/socket.
 
+![Tenancy Dropdown — Shared, Dedicated, Dedicated Host options](./assets/09-tenancy.png)
+
 ---
 
 ## Placement Groups
@@ -278,6 +302,8 @@ Go to EC2 → Placement Groups → Create.
 - Enable **Detailed Monitoring** to get metrics every **1 minute**.
 - Useful for auto-scaling reactions and tighter alerting.
 - There is an **additional cost** for detailed monitoring.
+
+![Advanced Details — CloudWatch monitoring, Placement Group, Purchasing option](./assets/08-advanced-details-2.png)
 
 ---
 
@@ -305,6 +331,12 @@ Commit to a specific instance for 1 or 3 years in exchange for a large discount.
 |------|-------------|---------|
 | **Standard** | Can switch **within same family only** | `t2.small` → `t2.large` ✅ `t2.small` → `t3.large` ❌ |
 | **Convertible** | Can change **instance family** | `t2.small` → `t3.small` ✅ |
+
+![Reserved Instances — Term options (1–12 months or 12–36 months)](./assets/16-reserved-term.png)
+
+![Reserved Instances — Offering class (Standard vs Convertible)](./assets/15-reserved-offering-class.png)
+
+![Reserved Instances — Payment options (No upfront, Partial, All upfront)](./assets/14-reserved-payment.png)
 
 ---
 
